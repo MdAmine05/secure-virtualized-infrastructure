@@ -1,0 +1,45 @@
+services:
+  flask:
+    build: ./flask_app
+    container_name: flask_app
+    restart: always
+    environment:
+      VAULT_ADDR: http://192.168.30.10:8200
+      VAULT_TOKEN: myroot
+      DB_HOST: 192.168.20.10
+      DB_NAME: appdb
+      DB_USER: appuser
+    ports:
+      - "5000:5000"
+
+  nginx:
+    image: nginx:alpine
+    container_name: nginx_proxy
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - flask
+
+  spark-master:
+    image: apache/spark:3.5.0
+    container_name: spark_master
+    restart: always
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master"]
+    environment:
+      - SPARK_NO_DAEMONIZE=true
+    ports:
+      - "8080:8080"
+      - "7077:7077"
+
+  spark-worker:
+    image: apache/spark:3.5.0
+    container_name: spark_worker
+    restart: always
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077"]
+    environment:
+      - SPARK_NO_DAEMONIZE=true
+    depends_on:
+      - spark-master

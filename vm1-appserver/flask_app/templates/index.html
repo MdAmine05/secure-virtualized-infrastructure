@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Security Log Analysis System</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:#0d1117; color:#c9d1d9; font-family:monospace; }
+        .header { background:#161b22; border-bottom:1px solid #30363d; padding:16px 24px; display:flex; align-items:center; justify-content:space-between; }
+        .header h1 { color:#58a6ff; font-size:18px; }
+        .header .meta { color:#8b949e; font-size:12px; }
+        .status-dot { display:inline-block; width:8px; height:8px; background:#3fb950; border-radius:50%; margin-right:6px; animation:pulse 2s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+        .tabs { background:#161b22; border-bottom:1px solid #30363d; padding:0 24px; display:flex; gap:4px; }
+        .tab { padding:12px 20px; cursor:pointer; font-size:13px; border-bottom:2px solid transparent; color:#8b949e; user-select:none; }
+        .tab.active { color:#58a6ff; border-bottom-color:#58a6ff; }
+        .tab:hover { color:#c9d1d9; }
+        .page { display:none; padding:24px; }
+        .page.active { display:block; }
+        .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px; }
+        .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px; }
+        .card { background:#161b22; border:1px solid #30363d; border-radius:8px; padding:16px; }
+        .card h3 { color:#8b949e; font-size:11px; text-transform:uppercase; margin-bottom:12px; letter-spacing:1px; }
+        .stat-val { font-size:32px; font-weight:bold; }
+        .stat-label { font-size:11px; color:#8b949e; margin-top:4px; }
+        .red { color:#f85149; } .green { color:#3fb950; } .yellow { color:#e3b341; } .blue { color:#58a6ff; }
+        .table-wrap { overflow-x:auto; }
+        table { width:100%; border-collapse:collapse; font-size:12px; }
+        th { background:#21262d; padding:10px 12px; text-align:left; color:#8b949e; font-weight:normal; white-space:nowrap; }
+        td { padding:10px 12px; border-bottom:1px solid #21262d; vertical-align:top; }
+        tr:hover td { background:#1c2128; }
+        .badge { padding:2px 8px; border-radius:12px; font-size:11px; font-weight:bold; }
+        .badge-HIGH { background:#3d1a1a; color:#f85149; } .badge-MEDIUM { background:#2d2208; color:#e3b341; } .badge-LOW { background:#0d2318; color:#3fb950; }
+        .btn { padding:8px 16px; border:none; border-radius:6px; cursor:pointer; font-family:monospace; font-size:12px; }
+        .btn-green { background:#238636; color:white; } .btn-red { background:#da3633; color:white; } .btn-purple { background:#6e40c9; color:white; }
+        input, select { background:#21262d; border:1px solid #30363d; color:#c9d1d9; padding:8px 12px; border-radius:6px; font-family:monospace; font-size:12px; }
+        .alert-banner { background:#3d1a1a; border:1px solid #f85149; border-radius:8px; padding:12px 16px; margin-bottom:16px; color:#f85149; font-size:13px; }
+        .msg-cell { max-width:300px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .section-title { color:#58a6ff; font-size:14px; margin-bottom:16px; padding-bottom:8px; border-bottom:1px solid #30363d; }
+    </style>
+</head>
+<body>
+<div class="header">
+    <div>
+        <h1>🔐 Security Log Analysis System</h1>
+        <div class="meta">VM1 (192.168.10.10) → VM2 PostgreSQL (192.168.20.10) | Spark 3.5.0 | Loki → Grafana (192.168.30.10)</div>
+    </div>
+    <div><span class="status-dot"></span><span style="color:#3fb950;font-size:12px;">LIVE</span><span style="color:#8b949e;font-size:11px;margin-left:16px;">Auto-refresh: 15s</span></div>
+</div>
+<div class="tabs" id="tabBar">
+    <div class="tab active" data-tab="overview">📊 Overview</div>
+    <div class="tab" data-tab="events">🚨 Live Events</div>
+    <div class="tab" data-tab="spark">⚡ Spark Analysis</div>
+    <div class="tab" data-tab="simulate">🎯 Simulation</div>
+</div>
+<!-- TAB 1: OVERVIEW -->
+<div class="page active" id="tab-overview">
+    {% if high_count > 5 %}<div class="alert-banner">⚠️ HIGH ALERT: {{ high_count }} critical security events in the last hour.</div>{% endif %}
+    <div class="grid-4">
+        <div class="card"><h3>Total Events</h3><div class="stat-val blue">{{ total_events }}</div><div class="stat-label">All time</div></div>
+        <div class="card"><h3>Critical (HIGH)</h3><div class="stat-val red">{{ high_count }}</div><div class="stat-label">Last hour</div></div>
+        <div class="card"><h3>Warnings (MEDIUM)</h3><div class="stat-val yellow">{{ med_count }}</div><div class="stat-label">Last hour</div></div>
+        <div class="card"><h3>Normal (LOW)</h3><div class="stat-val green">{{ low_count }}</div><div class="stat-label">Last hour</div></div>
+    </div>
+    <div class="grid-2">
+        <div class="card"><h3>Event Type Breakdown</h3><table><tr><th>Type</th><th>Count</th><th>Severity</th></tr>{% for s in stats %}<tr><td>{{ s.event_type }}</td><td><strong>{{ s.count }}</strong></td><td><span class="badge badge-{{ s.severity }}">{{ s.severity }}</span></td></tr>{% endfor %}</table></div>
+        <div class="card"><h3>Spark Cluster Status</h3><table><tr><th>Property</th><th>Value</th></tr><tr><td>Master Status</td><td class="green">● ALIVE</td></tr><tr><td>Master URL</td><td>spark://172.18.0.3:7077</td></tr><tr><td>Workers</td><td>1</td></tr><tr><td>Total Cores</td><td>2</td></tr><tr><td>Memory</td><td>1948 MB</td></tr><tr><td>Spark Version</td><td>3.5.0</td></tr><tr><td>Analysis Jobs Run</td><td class="blue">{{ analysis_count }}</td></tr></table><div style="margin-top:12px;"><button class="btn btn-purple" id="sparkBtn1">⚡ Run Analysis Job</button><span id="spark-status" style="margin-left:10px;font-size:11px;color:#8b949e;"></span></div></div>
+    </div>
+    <div class="card"><h3>Recent Critical Events</h3><div class="table-wrap"><table><tr><th>ID</th><th>Type</th><th>Source IP</th><th>Target IP</th><th>Message</th><th>Severity</th><th>Time</th></tr>{% for e in recent_critical %}<tr><td>{{ e.id }}</td><td class="red">{{ e.event_type }}</td><td>{{ e.source_ip }}</td><td>{{ e.target_ip or "—" }}</td><td class="msg-cell">{{ e.message }}</td><td><span class="badge badge-HIGH">HIGH</span></td><td>{{ e.created_at }}</td></tr>{% endfor %}</table></div></div>
+</div>
+<!-- TAB 2: LIVE EVENTS -->
+<div class="page" id="tab-events">
+    <div class="card" style="margin-bottom:16px;"><h3>Add Security Event</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"><input type="text" id="msg" placeholder="Event message..." style="width:250px;" /><input type="text" id="src_ip" placeholder="Source IP" style="width:130px;" /><input type="text" id="tgt_ip" placeholder="Target IP" style="width:130px;" /><select id="etype"><option>LOGIN_FAILED</option><option>LOGIN_SUCCESS</option><option>INTRUSION_ATTEMPT</option><option>PORT_SCAN</option><option>HTTP_ANOMALY</option><option>API_CALL</option><option>ERROR</option></select><button class="btn btn-green" id="addEventBtn">+ Add Event</button></div></div>
+    <div class="card"><h3>All Security Events (Last 50)</h3><div class="table-wrap"><table><tr><th>ID</th><th>Type</th><th>Source IP</th><th>Target IP</th><th>Message</th><th>Severity</th><th>Time</th></tr>{% for e in all_events %}<tr><td>{{ e.id }}</td><td class="{%- if e.severity == 'HIGH' %}red{%- elif e.severity == 'MEDIUM' %}yellow{%- else %}green{%- endif %}">{{ e.event_type }}</td><td>{{ e.source_ip }}</td><td>{{ e.target_ip or "—" }}</td><td class="msg-cell" title="{{ e.message }}">{{ e.message[:80] }}{%- if e.message|length > 80 %}...{%- endif %}</td><td><span class="badge badge-{{ e.severity }}">{{ e.severity }}</span></td><td>{{ e.created_at }}</td></tr>{% endfor %}</table></div></div>
+</div>
+<!-- TAB 3: SPARK ANALYSIS -->
+<div class="page" id="tab-spark">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;"><div class="section-title" style="margin:0;">⚡ Spark Analysis Engine — Results</div><div><button class="btn btn-purple" id="sparkBtn2">▶ Run New Analysis</button><span id="spark-status2" style="margin-left:10px;font-size:11px;color:#8b949e;"></span></div></div>
+    <div class="grid-4" style="margin-bottom:24px;">
+        <div class="card"><h3>High Risk Threats</h3><div class="stat-val red">{{ spark_high }}</div><div class="stat-label">Types flagged HIGH</div></div>
+        <div class="card"><h3>Medium Risk</h3><div class="stat-val yellow">{{ spark_med }}</div><div class="stat-label">Types flagged MEDIUM</div></div>
+        <div class="card"><h3>Total Analyzed</h3><div class="stat-val blue">{{ spark_total }}</div><div class="stat-label">Events in last analysis</div></div>
+        <div class="card"><h3>Last Analysis</h3><div class="stat-val" style="font-size:14px;color:#8b949e;">{{ last_analysis or "Never" }}</div><div class="stat-label">Timestamp</div></div>
+    </div>
+    <div class="card"><h3>Detailed Analysis Results</h3><div class="table-wrap"><table><tr><th>Event Type</th><th>Count</th><th>Risk</th><th>Threat Assessment</th><th>Last Seen</th><th>Analyzed At</th></tr>{% for r in results %}<tr><td><strong>{{ r.event_type }}</strong></td><td><strong class="{%- if r.risk_level == 'HIGH' %}red{%- elif r.risk_level == 'MEDIUM' %}yellow{%- else %}green{%- endif %}">{{ r.count }}</strong></td><td><span class="badge badge-{{ r.risk_level }}">{{ r.risk_level }}</span></td><td style="color:#8b949e;font-size:11px;">{% if r.event_type == 'BRUTE_FORCE_DETECTED' %}🔴 Active brute force attack{% elif r.event_type == 'INTRUSION_ATTEMPT' %}🔴 Unauthorized access attempt{% elif r.event_type == 'PORT_SCAN' %}🟠 Network reconnaissance{% elif r.event_type == 'LOGIN_FAILED' %}🟠 Multiple auth failures{% elif r.event_type == 'HTTP_ANOMALY' %}🟡 Abnormal HTTP pattern{% elif r.event_type == 'ERROR' %}🟡 Application errors{% elif r.event_type == 'LOGIN_SUCCESS' %}🟢 Normal authentication{% else %}🔵 Standard activity{% endif %}</td><td>{{ r.last_seen }}</td><td>{{ r.analyzed_at }}</td></tr>{% endfor %}</table></div></div>
+</div>
+<!-- TAB 4: SIMULATION -->
+<div class="page" id="tab-simulate">
+    <div class="grid-2">
+        <div class="card"><h3>Attack Simulation Controls</h3><div style="display:flex;flex-direction:column;gap:10px;margin-top:8px;"><button class="btn btn-red" style="text-align:left;" data-sim="brute">🔴 SSH Brute Force → VM2 (192.168.20.10)</button><button class="btn btn-red" style="text-align:left;" data-sim="probe">🔴 HTTP Path Probe → VM1 (192.168.10.10)</button><button class="btn btn-red" style="text-align:left;" data-sim="portscan">🟠 Port Scan Simulation</button><button class="btn btn-red" style="text-align:left;" data-sim="flood">🟡 HTTP Request Flood</button><button class="btn btn-red" style="text-align:left;" data-sim="all">💀 Full Attack Simulation</button><button class="btn btn-green" style="text-align:left;" data-sim="normal">🟢 Normal Traffic</button></div></div>
+        <div class="card"><h3>Simulation Log</h3><div id="sim-log" style="font-size:11px;color:#8b949e;height:200px;overflow-y:auto;white-space:pre-line;">Waiting for simulation...</div></div>
+    </div>
+    <div class="card"><h3>Infrastructure Map</h3><table><tr><th>VM</th><th>IP</th><th>VLAN</th><th>Role</th><th>Services</th><th>Status</th></tr><tr><td>VM1-AppServer</td><td>192.168.10.10</td><td>VLAN 10</td><td>Application Layer</td><td>Nginx:80, Flask:5000, Spark:8080</td><td class="green">● Online</td></tr><tr><td>VM2-Database</td><td>192.168.20.10</td><td>VLAN 20</td><td>Data Layer</td><td>PostgreSQL:5432</td><td class="green">● Online</td></tr><tr><td>VM3-Management</td><td>192.168.30.10</td><td>VLAN 30</td><td>Security Layer</td><td>Loki:3100, Grafana:3000, Vault:8200</td><td class="green">● Online</td></tr><tr><td>pfSense</td><td>192.168.100.1</td><td>—</td><td>Network Security</td><td>Firewall, Routing, VLANs</td><td class="green">● Online</td></tr></table></div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

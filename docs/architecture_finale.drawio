@@ -1,0 +1,181 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="1iEO6yYoZg_bwazh7Ve1" name="Page-1">
+    <mxGraphModel dx="1489" dy="884" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1050" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- WAN Cloud -->
+        <mxCell id="wan" parent="1" style="shape=cloud;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=12;" value="WAN / Internet" vertex="1">
+          <mxGeometry height="60" width="180" x="610" y="10" as="geometry" />
+        </mxCell>
+
+        <!-- Host Physical Box -->
+        <mxCell id="host" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1a1a2e;strokeColor=#4a4a8a;fontStyle=1;fontSize=14;verticalAlign=top;spacingTop=12;strokeWidth=3;fontColor=#ffffff;" value="Hôte Physique — Ubuntu 24.04 LTS" vertex="1">
+          <mxGeometry height="940" width="1340" x="30" y="80" as="geometry" />
+        </mxCell>
+
+        <!-- Hypervisor label -->
+        <mxCell id="hyp" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontStyle=2;fontSize=13;fontColor=#aaaaaa;" value="VirtualBox 7.0.16 — Hyperviseur Type 2" vertex="1">
+          <mxGeometry height="25" width="320" x="540" y="100" as="geometry" />
+        </mxCell>
+
+        <!-- pfSense -->
+        <mxCell id="fw" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#7b1c1c;strokeColor=#ff6666;fontStyle=1;fontSize=12;fontColor=#ffffff;" value="&lt;b&gt;Firewall Virtuel (pfSense 2.7.2)&lt;/b&gt;&lt;br&gt;WAN: 10.0.2.15 (DHCP) | LAN: 192.168.100.1&lt;br&gt;OPT1: 192.168.10.1 | OPT2: 192.168.20.1 | OPT3: 192.168.30.1&lt;br&gt;NAT Outbound: VLAN10/20/30 → WAN" vertex="1">
+          <mxGeometry height="80" width="420" x="490" y="150" as="geometry" />
+        </mxCell>
+
+        <!-- WAN to pfSense -->
+        <mxCell id="e_wan_fw" edge="1" parent="1" source="wan" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#6c8ebf;strokeWidth=2;" target="fw" value="WAN">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- VM1 -->
+        <mxCell id="vm1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3d3000;strokeColor=#d6b656;fontStyle=1;fontSize=12;fontColor=#ffffff;" value="&lt;b&gt;VM1 — Serveur Applicatif&lt;/b&gt;&lt;br&gt;VLAN 10 | 192.168.10.10&lt;br&gt;2 vCPU | 3 GB RAM | 20 GB Disk&lt;br&gt;enp0s3: 192.168.10.10 | enp0s8: NAT" vertex="1">
+          <mxGeometry height="90" width="310" x="60" y="350" as="geometry" />
+        </mxCell>
+
+        <!-- VM2 -->
+        <mxCell id="vm2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1a3a1a;strokeColor=#82b366;fontStyle=1;fontSize=12;fontColor=#ffffff;" value="&lt;b&gt;VM2 — Serveur Base de Données&lt;/b&gt;&lt;br&gt;VLAN 20 | 192.168.20.10&lt;br&gt;2 vCPU | 4 GB RAM | 20 GB Disk&lt;br&gt;enp0s3: 192.168.20.10 | enp0s8: NAT" vertex="1">
+          <mxGeometry height="90" width="310" x="1000" y="350" as="geometry" />
+        </mxCell>
+
+        <!-- VM3 -->
+        <mxCell id="vm3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#2d1b4e;strokeColor=#9673a6;fontStyle=1;fontSize=12;fontColor=#ffffff;" value="&lt;b&gt;VM3 — Serveur de Gestion&lt;/b&gt;&lt;br&gt;VLAN 30 | 192.168.30.10&lt;br&gt;1 vCPU | 2 GB RAM | 15 GB Disk&lt;br&gt;enp0s3: 192.168.30.10 | enp0s8: NAT" vertex="1">
+          <mxGeometry height="90" width="310" x="530" y="300" as="geometry" />
+        </mxCell>
+
+        <!-- Docker VM1 -->
+        <mxCell id="dock1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0d2137;strokeColor=#6c8ebf;fontSize=11;fontColor=#ffffff;" value="&lt;b&gt;Docker Compose (VM1)&lt;/b&gt;&lt;br&gt;🔹 Nginx:alpine — Reverse Proxy (:80)&lt;br&gt;🔹 Flask (Python 3.11) — Web App (:5000)&lt;br&gt;🔹 Spark Master (:8080, :7077)&lt;br&gt;🔹 Spark Worker (2 cores, 1948MB)&lt;br&gt;🔸 Promtail — Log Shipper → Loki" vertex="1">
+          <mxGeometry height="110" width="310" x="60" y="510" as="geometry" />
+        </mxCell>
+
+        <!-- Docker VM2 -->
+        <mxCell id="dock2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0d2137;strokeColor=#6c8ebf;fontSize=11;fontColor=#ffffff;" value="&lt;b&gt;Docker Compose (VM2)&lt;/b&gt;&lt;br&gt;🔹 PostgreSQL 15 (:5432)&lt;br&gt;    DB: appdb | User: appuser&lt;br&gt;🔸 Promtail — Log Shipper → Loki&lt;br&gt;    (auth.log, kern.log, syslog)" vertex="1">
+          <mxGeometry height="100" width="310" x="1000" y="510" as="geometry" />
+        </mxCell>
+
+        <!-- Docker VM3 -->
+        <mxCell id="dock3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1a0d2e;strokeColor=#9673a6;fontSize=11;fontColor=#ffffff;" value="&lt;b&gt;Docker Compose (VM3)&lt;/b&gt;&lt;br&gt;🔐 HashiCorp Vault 1.15 (:8200)&lt;br&gt;    Secrets: DB creds, App config&lt;br&gt;📊 Grafana 10.2 (:3000)&lt;br&gt;    Dashboards + Alertes → Flask webhook&lt;br&gt;📦 Loki 2.9 (:3100)&lt;br&gt;    Agrégation logs VM1 + VM2&lt;br&gt;🗂️ NFS Server&lt;br&gt;    /data/vm1 → VM1 | /data/vm2 → VM2" vertex="1">
+          <mxGeometry height="160" width="310" x="530" y="460" as="geometry" />
+        </mxCell>
+
+        <!-- NFS Storage -->
+        <mxCell id="storage" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1a1a1a;strokeColor=#aaaaaa;fontStyle=1;fontSize=11;fontColor=#ffffff;" value="&lt;b&gt;Stockage Virtualisé (NFS)&lt;/b&gt;&lt;br&gt;/data/vm1 → monté sur VM1:/mnt/shared (vers=3)&lt;br&gt;/data/vm2 → monté sur VM2:/mnt/shared (vers=3)&lt;br&gt;Snapshots VBoxManage: baseline, nfs-configured, final-demo-ready" vertex="1">
+          <mxGeometry height="80" width="420" x="480" y="820" as="geometry" />
+        </mxCell>
+
+        <!-- iptables badge VM2 -->
+        <mxCell id="ipt" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3d0000;strokeColor=#ff6666;fontSize=10;fontColor=#ffaaaa;" value="🛡️ iptables (VM2)&lt;br&gt;SSH: only from 192.168.30.10&lt;br&gt;PostgreSQL: only from 192.168.10.10&lt;br&gt;Port scan logging → kern.log" vertex="1">
+          <mxGeometry height="70" width="280" x="1040" y="680" as="geometry" />
+        </mxCell>
+
+        <!-- Legend -->
+        <mxCell id="legend" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#111111;strokeColor=#666666;fontSize=10;fontColor=#cccccc;align=left;spacingLeft=8;" value="&lt;b&gt;Légende:&lt;/b&gt;&lt;br&gt;━━ Rouge: Routage VLAN (pfSense)&lt;br&gt;━━ Bleu: WAN Internet&lt;br&gt;╌╌ Bleu: SSH chiffré&lt;br&gt;╌╌ Gris: NFS montage&lt;br&gt;╌╌ Blanc: SQL (Flask→PostgreSQL)&lt;br&gt;╌╌ Violet: Alertes Grafana→Flask&lt;br&gt;━━ Jaune: VM1 interne&lt;br&gt;━━ Vert: VM2 interne" vertex="1">
+          <mxGeometry height="130" width="230" x="1100" y="820" as="geometry" />
+        </mxCell>
+
+        <!-- pfSense to VMs -->
+        <mxCell id="e_fw_vm1" edge="1" parent="1" source="fw" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#ff6666;strokeWidth=2;" target="vm1" value="VLAN 10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_fw_vm2" edge="1" parent="1" source="fw" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#ff6666;strokeWidth=2;" target="vm2" value="VLAN 20">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_fw_vm3" edge="1" parent="1" source="fw" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#ff6666;strokeWidth=2;" target="vm3" value="VLAN 30">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="700" y="260" />
+              <mxPoint x="685" y="260" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- VM1 to Docker1 -->
+        <mxCell id="e1" edge="1" parent="1" source="vm1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#d6b656;strokeWidth=2;" target="dock1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- VM2 to Docker2 -->
+        <mxCell id="e2" edge="1" parent="1" source="vm2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#82b366;strokeWidth=2;" target="dock2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- VM3 to Docker3 -->
+        <mxCell id="e3" edge="1" parent="1" source="vm3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#9673a6;strokeWidth=2;" target="dock3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- VM1 to VM2 SQL -->
+        <mxCell id="e_vm1_vm2" edge="1" parent="1" source="dock1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#ffffff;strokeWidth=2;dashed=1;" target="dock2" value="SQL (:5432)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="700" y="565" />
+              <mxPoint x="700" y="565" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- SSH VM3 to VM1 -->
+        <mxCell id="e_vm3_vm1_ssh" edge="1" parent="1" source="vm3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#6c8ebf;strokeWidth=2;dashed=1;" target="vm1" value="SSH">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- SSH VM3 to VM2 -->
+        <mxCell id="e_vm3_vm2_ssh" edge="1" parent="1" source="vm3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#6c8ebf;strokeWidth=2;dashed=1;" target="vm2" value="SSH">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- NFS mounts -->
+        <mxCell id="e_vm1_storage" edge="1" parent="1" source="dock1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#aaaaaa;strokeWidth=2;dashed=1;" target="storage" value="NFS mount">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="215" y="780" />
+              <mxPoint x="480" y="780" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_vm2_storage" edge="1" parent="1" source="dock2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#aaaaaa;strokeWidth=2;dashed=1;" target="storage" value="NFS mount">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1155" y="780" />
+              <mxPoint x="900" y="780" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_vm3_storage" edge="1" parent="1" source="dock3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#aaaaaa;strokeWidth=2;dashed=1;" target="storage" value="NFS server">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Promtail to Loki arrows -->
+        <mxCell id="e_prom1_loki" edge="1" parent="1" source="dock1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#9673a6;strokeWidth=1;dashed=1;" target="dock3" value="Logs (:3100)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_prom2_loki" edge="1" parent="1" source="dock2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#9673a6;strokeWidth=1;dashed=1;" target="dock3" value="Logs (:3100)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Grafana alert to Flask -->
+        <mxCell id="e_grafana_flask" edge="1" parent="1" source="dock3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#e3b341;strokeWidth=2;dashed=1;" target="dock1" value="Webhook alert (:5000)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="685" y="760" />
+              <mxPoint x="215" y="760" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Vault to Flask -->
+        <mxCell id="e_vault_flask" edge="1" parent="1" source="dock3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#bc8cff;strokeWidth=1;dashed=1;" target="dock1" value="Secrets (:8200)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="530" y="740" />
+              <mxPoint x="215" y="740" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
